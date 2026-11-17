@@ -55,9 +55,12 @@ permissions set by hand. Dokploy's volume backups can include `homepage-signups`
 
 ### See the list in the browser
 
-https://privatepaste.ficdev.xyz/admin shows how many people have signed up and their addresses, newest first. It
-only reads; deleting an address is still the command below. It also warns when `/data/signups` isn't a mounted
-volume.
+https://privatepaste.ficdev.xyz/admin shows how many people have signed up, the sign-ups per week for the last 12
+weeks, and the addresses, newest first, with a **Copy all addresses** button (comma-separated, for the Bcc of the
+launch email). Below that, each app's latest release and GitHub's download counts, from `/releases.json`; those
+counts miss downloads Cloudflare serves from its cache, so they are a lower bound. The page only reads; deleting an
+address is still the command below. It also warns when `/data/signups` isn't a mounted volume. The page is rendered
+by `njs/admin.js`; the button and the releases come from `admin-page.js`.
 
 1. In Dokploy, open the **homepage** application, tab **Environment**, and add `SITE_ADMIN_PASSWORD=<a password>`.
    Keep it out of the repository. **Save**, then **Deploy**.

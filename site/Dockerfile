@@ -7,7 +7,7 @@ FROM nginx:1.29-alpine
 # $variables are left alone) and writes it to conf.d/default.conf.
 ENV NGINX_ENTRYPOINT_LOCAL_RESOLVERS=1
 COPY site/nginx.conf /etc/nginx/templates/default.conf.template
-COPY site/index.html site/privacy.html site/style.css site/site.js site/favicon.ico site/apple-touch-icon.png site/robots.txt site/sitemap.xml site/admin.css /usr/share/nginx/html/
+COPY site/index.html site/privacy.html site/style.css site/site.js site/favicon.ico site/apple-touch-icon.png site/robots.txt site/sitemap.xml site/admin.css site/admin-page.js /usr/share/nginx/html/
 COPY site/images/ /usr/share/nginx/html/images/
 COPY branding/logo.svg /usr/share/nginx/html/logo.svg
 COPY src/PrivatePaste.Server/wwwroot/fonts/sora-latin.woff2 src/PrivatePaste.Server/wwwroot/fonts/sora-latin-ext.woff2 /usr/share/nginx/html/fonts/

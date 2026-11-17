@@ -14,8 +14,12 @@ function deps(text, { mounted = true } = {}) {
             return text;
         },
         mounted: () => mounted,
+        now: () => NOW,
     };
 }
+
+// A Friday: this week started on Monday 2026-11-02.
+const NOW = new Date('2026-11-06T12:00:00.000Z');
 
 const LIST = '{"email":"old@example.com","at":"2026-11-01T08:00:00.000Z"}\n' +
     '{"email":"new@example.com","at":"2026-11-05T17:45:12.000Z"}\n';
@@ -85,4 +89,36 @@ test('hand-edited lines are shown escaped, not run', () => {
     const html = admin.render({ entries, unmounted: false, failed: false });
     assert.doesNotMatch(html, /<script>/);
     assert.match(html, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
+});
+
+test('counts sign-ups per Monday-to-Sunday week, newest first, for 12 weeks', () => {
+    const entries = admin.parseList(LIST +
+        '{"email":"mon@example.com","at":"2026-11-02T00:00:00.000Z"}\n' +
+        '{"email":"ancient@example.com","at":"2026-01-01T00:00:00.000Z"}\n' +
+        'hand-edited line\n');
+    const weeks = admin.weekly(entries, NOW, 12);
+    assert.equal(weeks.length, 12);
+    assert.equal(new Date(weeks[0].start).toISOString().slice(0, 10), '2026-11-02');
+    assert.equal(new Date(weeks[1].start).toISOString().slice(0, 10), '2026-10-26');
+    assert.deepEqual(weeks.slice(0, 3).map(w => w.count), [2, 1, 0], 'Sunday 1 Nov belongs to the week before');
+    assert.equal(weeks.reduce((s, w) => s + w.count, 0), 3, 'older and undated lines are left out');
+});
+
+test('the page shows the weeks, the copy button and the releases slot', () => {
+    const res = admin.respond('GET', basic('a', PASSWORD), PASSWORD, deps(LIST));
+    assert.match(res.body, /<h2>Last 12 weeks<\/h2>/);
+    assert.match(res.body, /<span class="wk">This week<\/span><svg[^>]*><rect width="100"/);
+    assert.match(res.body, /<span class="wk">Oct 26<\/span><svg[^>]*><rect width="100"/);
+    assert.match(res.body, /<span class="wk">Oct 19<\/span><svg[^>]*><rect width="0"/);
+    assert.match(res.body, /<button type="button" id="copy-emails" hidden>/);
+    assert.match(res.body, /<td class="email">new@example\.com<\/td>/);
+    assert.match(res.body, /id="releases-status"/);
+    assert.match(res.body, /<script type="module" src="\/admin-page\.js"><\/script>/);
+    assert.doesNotMatch(res.body, /style="/, 'the CSP refuses inline styles');
+});
+
+test('with no sign-ups yet there is no chart or button, but the releases still show', () => {
+    const res = admin.respond('GET', basic('a', PASSWORD), PASSWORD, deps(Object.assign(new Error('x'), { code: 'ENOENT' })));
+    assert.doesNotMatch(res.body, /Last 12 weeks|copy-emails/);
+    assert.match(res.body, /id="releases"/);
 });
