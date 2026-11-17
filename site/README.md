@@ -28,7 +28,8 @@ The "Want a hosted version?" form at the end of the homepage posts to `/notify`.
   message with CSS `:target`); `site.js` sends it with `fetch` instead and shows the answer under the form.
 
 Tests: `node --test "site/test/*.test.mjs"` runs `njs/notify.js` under Node (validation, honeypot, repeats, the line
-format). The Docker build also runs `nginx -t`, which compiles the njs file.
+format) and `njs/admin.js` (the password, the list page). The Docker build also runs `nginx -t`, which compiles the
+njs files.
 
 ### The list is personal data
 
@@ -51,6 +52,20 @@ Without it the list is inside the container and lost on the next deploy (the con
 
 The container hands the folder to the `nginx` user at every start (`signups-dir.sh`), so the volume needs no
 permissions set by hand. Dokploy's volume backups can include `homepage-signups` if you want a copy.
+
+### See the list in the browser
+
+https://privatepaste.ficdev.xyz/admin shows how many people have signed up and their addresses, newest first. It
+only reads; deleting an address is still the command below. It also warns when `/data/signups` isn't a mounted
+volume.
+
+1. In Dokploy, open the **homepage** application, tab **Environment**, and add `SITE_ADMIN_PASSWORD=<a password>`.
+   Keep it out of the repository. **Save**, then **Deploy**.
+2. Open `/admin`; the browser asks for a user name and password. Any user name works.
+
+Without `SITE_ADMIN_PASSWORD` the page answers 404. It is served by `njs/admin.js` behind HTTP basic auth (Traefik
+and Cloudflare give it HTTPS), allows 5 tries a minute per visitor, and is never cached (`no-store`), logged or
+indexed. Remove the variable and deploy again to turn the page off.
 
 ### Read, export and delete
 

@@ -7,7 +7,7 @@ FROM nginx:1.29-alpine
 # $variables are left alone) and writes it to conf.d/default.conf.
 ENV NGINX_ENTRYPOINT_LOCAL_RESOLVERS=1
 COPY site/nginx.conf /etc/nginx/templates/default.conf.template
-COPY site/index.html site/privacy.html site/style.css site/site.js site/favicon.ico site/apple-touch-icon.png site/robots.txt site/sitemap.xml /usr/share/nginx/html/
+COPY site/index.html site/privacy.html site/style.css site/site.js site/favicon.ico site/apple-touch-icon.png site/robots.txt site/sitemap.xml site/admin.css /usr/share/nginx/html/
 COPY site/images/ /usr/share/nginx/html/images/
 COPY branding/logo.svg /usr/share/nginx/html/logo.svg
 COPY src/PrivatePaste.Server/wwwroot/fonts/sora-latin.woff2 src/PrivatePaste.Server/wwwroot/fonts/sora-latin-ext.woff2 /usr/share/nginx/html/fonts/
@@ -16,11 +16,14 @@ COPY deploy/dokploy/privatepaste/docker-compose.yml /tmp/server-compose.yml
 # The sign-up form's handler (POST /notify) runs in nginx's njs module, which this image already ships; it is loaded
 # in the main nginx.conf because load_module can't go in conf.d. Addresses go to /data/signups, a volume the owner
 # mounts in Dokploy (site/README.md); a start script (run as root, before nginx) hands it to the nginx user the
-# workers run as. No VOLUME here: a forgotten mount should be noticed, not saved to a nameless volume.
-COPY site/njs/notify.js /etc/nginx/njs/notify.js
+# workers run as. nginx hides the environment from its workers, so the main nginx.conf also passes on
+# SITE_ADMIN_PASSWORD, the password for the owner's /admin view (njs/admin.js). No VOLUME here: a forgotten mount
+# should be noticed, not saved to a nameless volume.
+COPY site/njs/notify.js site/njs/admin.js /etc/nginx/njs/
 COPY site/signups-dir.sh /docker-entrypoint.d/40-signups-dir.sh
 RUN test -f /etc/nginx/modules/ngx_http_js_module.so \
  && sed -i '1i load_module modules/ngx_http_js_module.so;' /etc/nginx/nginx.conf \
+ && sed -i '2i env SITE_ADMIN_PASSWORD;' /etc/nginx/nginx.conf \
  && chmod +x /docker-entrypoint.d/40-signups-dir.sh
 
 # The page shows the current server version (the trust line and the image tag in the compose examples). It is the
