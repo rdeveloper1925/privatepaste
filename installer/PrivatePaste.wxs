@@ -37,8 +37,8 @@
     <!-- Add/Remove Programs -->
     <Icon Id="AppIcon.ico" SourceFile="$(var.IconPath)" />
     <Property Id="ARPPRODUCTICON" Value="AppIcon.ico" />
-    <Property Id="ARPHELPLINK" Value="https://github.com/DynamicsNinja/privatepaste" />
-    <Property Id="ARPURLINFOABOUT" Value="https://github.com/DynamicsNinja/privatepaste" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/rdeveloper1925/privatepaste" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/rdeveloper1925/privatepaste" />
 
     <StandardDirectory Id="LocalAppDataFolder">
       <Directory Id="LocalProgramsFolder" Name="Programs">

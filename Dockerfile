@@ -11,7 +11,7 @@ RUN dotnet publish src/PrivatePaste.Server -c Release -o /app ${TARGETARCH:+--os
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 LABEL org.opencontainers.image.title="PrivatePaste" \
       org.opencontainers.image.description="Self-hosted clipboard sync server with an encrypted, searchable history" \
-      org.opencontainers.image.source="https://github.com/DynamicsNinja/privatepaste"
+      org.opencontainers.image.source="https://github.com/rdeveloper1925/privatepaste"
 WORKDIR /app
 COPY --from=build /app .
 RUN mkdir /data && chown app:app /data

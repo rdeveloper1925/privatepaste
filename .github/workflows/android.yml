@@ -88,6 +88,6 @@ jobs:
             gh release upload "$GITHUB_REF_NAME" "$apk" --clobber
           else
             flags=""
-            case "$version" in *-*) flags="--prerelease" ;; esac
+            case "$version" in *-rc*|*-beta*|*-alpha*) flags="--prerelease" ;; esac
             gh release create "$GITHUB_REF_NAME" "$apk" --title "PrivatePaste Android $version" --generate-notes $flags
           fi
